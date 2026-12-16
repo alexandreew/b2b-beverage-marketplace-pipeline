@@ -55,7 +55,7 @@ e as etapas vão sendo entregues uma a uma.
 ## Domínio
 
 Entidades: `retailers`, `suppliers`, `products`, `orders`, `order_items`, `deliveries`, `payments`,
-`distribution_centers`, `inventory_snapshots`, `promotions`.
+`distribution_centers`, `inventory_snapshots`, `promotions`, `fulfillment_events`.
 
 Estoque: as marcas próprias ficam nos centros de distribuição da plataforma; os parceiros informam
 a própria posição de estoque. Os dois entram em `inventory_snapshots`, com a origem identificada.
@@ -99,17 +99,23 @@ infra/terraform/
 docker-compose.yml, pyproject.toml
 ```
 
+## Regras de negócio
+
+- **Volume padrão (grande):** cerca de 10 mil varejistas, 24 meses, 1,5 milhão de pedidos e 6 milhões de itens de pedido. O volume é configurável; os testes usam amostras mínimas geradas na hora.
+- **Entrega fora da janela:** entregue depois do fim da janela agendada.
+- **Pagamento vencido:** venda a prazo não paga após o vencimento, em faixas de 1 a 30, 31 a 60 e mais de 60 dias.
+- **Recompra:** novo pedido do mesmo varejista em até 30 dias após o anterior.
+- **Canais de venda:** app, televendas e representante.
+- **Item não atendido:** tabela própria `fulfillment_events`, com cada tentativa de atendimento de um item (quantidade pedida, quantidade atendida, motivo, como falta de estoque).
+- **Formato da Raw:** cada sistema entrega no seu formato. Cadastros e pedidos em CSV; entregas, pagamentos, estoque e eventos de atendimento em JSON. Um arquivo por dia de referência, o que prepara a carga incremental.
+
 ## Em aberto
 
-- [ ] Volume e período dos dados sintéticos (número de varejistas, pedidos, meses). A etapa 4 precisa de milhões de linhas.
-- [ ] Regras de negócio: o que conta como entrega fora da janela, quando um pagamento está vencido, o que é recompra, quais são os canais.
 - [ ] Grão do star schema: quais fatos (pedido, item, entrega, pagamento) e quais dimensões.
 - [ ] Carga incremental ou completa em cada camada (afeta o `MERGE` idempotente).
-- [ ] Como registrar item não atendido por falta de estoque (status em `order_items` ou tabela própria).
 - [ ] Versões de Spark e Delta e como o PySpark roda no Docker junto com o Airflow.
 
 ## Próximos passos
 
-1. Revisar os READMEs, fazer commit em `feature/readme`, abrir o PR e fazer o merge.
-2. Publicar o link do repositório no LinkedIn.
-3. Fechar os itens em aberto da etapa 1 e começar o gerador numa branch `feature/*` nova.
+1. Publicar o link do repositório no LinkedIn.
+2. Etapa 1: gerador sintético na branch `feature/gerador`.

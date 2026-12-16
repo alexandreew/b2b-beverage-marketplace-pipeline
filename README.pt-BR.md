@@ -98,6 +98,7 @@ Entidades de origem criadas pelo gerador sintético:
 - `payments`: à vista ou a prazo, vencimento e status
 - `distribution_centers`: centros de distribuição da plataforma, por região
 - `inventory_snapshots`: posição diária de estoque por produto, das marcas próprias nos centros de distribuição e dos parceiros informada por eles
+- `fulfillment_events`: cada tentativa de atender um item de pedido, com quantidade pedida e atendida e o motivo quando falta (como falta de estoque)
 - `promotions`: produto, desconto, período de vigência e quem paga o desconto (a plataforma ou o parceiro); o item do pedido indica se a venda foi com promoção
 
 O gerador insere erros realistas de propósito (IDs duplicados, quantidades negativas, códigos de região inconsistentes, valores ausentes) para a camada Silver ter trabalho de verdade.
