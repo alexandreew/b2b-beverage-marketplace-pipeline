@@ -42,6 +42,8 @@ Orders, deliveries, payments and inventory live in separate systems. Today nobod
 flowchart LR
   G[Synthetic data generator] --> R[Raw: CSV and JSON]
   R --> B[Bronze: Delta]
+  EV[Event simulator] --> K[Broker]
+  K -- streams --> B
   B --> S[Silver: Delta]
   S --> GD[Gold: star schema]
   GD --> API[FastAPI]
@@ -109,9 +111,10 @@ The generator injects realistic errors on purpose (duplicated IDs, negative quan
 - [ ] 2. Bronze to Silver in Delta Lake, with ACID guarantees demonstrated in tests
 - [ ] 3. Gold star schema with idempotent `MERGE`
 - [ ] 4. Performance tuning with measured results
-- [ ] 5. Airflow orchestration in Docker
-- [ ] 6. FastAPI data API
-- [ ] 7. CI with GitHub Actions and infrastructure with Terraform
+- [ ] 5. Real-time delivery and inventory events with Spark Structured Streaming
+- [ ] 6. Airflow orchestration in Docker
+- [ ] 7. FastAPI data API
+- [ ] 8. CI with GitHub Actions and infrastructure with Terraform
 
 ## How to run
 

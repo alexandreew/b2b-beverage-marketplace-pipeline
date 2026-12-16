@@ -42,6 +42,8 @@ Pedidos, entregas, pagamentos e estoque ficam em sistemas separados. Hoje ningu�
 flowchart LR
   G[Gerador de dados sintéticos] --> R[Raw: CSV e JSON]
   R --> B[Bronze: Delta]
+  EV[Simulador de eventos] --> K[Broker]
+  K -- fluxo --> B
   B --> S[Silver: Delta]
   S --> GD[Gold: star schema]
   GD --> API[FastAPI]
@@ -109,9 +111,10 @@ O gerador insere erros realistas de propósito (IDs duplicados, quantidades nega
 - [ ] 2. Bronze para Silver em Delta Lake, com as garantias ACID demonstradas em testes
 - [ ] 3. Star schema na Gold com `MERGE` idempotente
 - [ ] 4. Otimização de performance com resultados medidos
-- [ ] 5. Orquestração com Airflow em Docker
-- [ ] 6. API de dados em FastAPI
-- [ ] 7. CI com GitHub Actions e infraestrutura com Terraform
+- [ ] 5. Eventos de entrega e estoque em tempo real com Spark Structured Streaming
+- [ ] 6. Orquestração com Airflow em Docker
+- [ ] 7. API de dados em FastAPI
+- [ ] 8. CI com GitHub Actions e infraestrutura com Terraform
 
 ## Como executar
 

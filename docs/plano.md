@@ -25,20 +25,23 @@ e as etapas vão sendo entregues uma a uma.
 | Toda branch de trabalho (`feature/*`, `fix/*`, `docs/*`, `chore/*` ou outro prefixo) sai da `dev` e volta por PR para a `dev`; só a `dev` abre PR para a `main`; `main` é a branch padrão | Versionamento e revisão como boa prática de engenharia; a `main` só recebe o que já foi integrado na `dev` |
 | Nada marcado como pronto no README antes de existir no repositório | O README reflete só o que existe no código |
 
+Os requisitos funcionais e não funcionais estão em [requisitos.md](requisitos.md).
+
 ## Competências e onde cada uma aparece
 
 | Competência | Etapa |
 |---|---|
 | ETL/ELT e integração de várias fontes | 1 e 2 |
 | Transformação, limpeza e agregação | 2 e 3 |
-| Python, PySpark e SQL | 1 a 6 |
+| Python, PySpark e SQL | 1 a 7 |
 | Modelagem de dados | 3 |
 | Otimização de PySpark e SQL | 4 |
-| Orquestração (Airflow) | 5 |
-| APIs para troca de dados | 6 |
+| Batch e streaming na mesma arquitetura | 1 a 3 (batch) e 5 (streaming) |
+| Orquestração (Airflow) | 6 |
+| APIs para troca de dados | 7 |
 | Versionamento, testes e documentação | Todas |
-| Nuvem, Terraform e GitHub Actions | 7 |
-| Segurança e conformidade | 2 (pseudonimização), 6 e 7 (sem credenciais no código, Key Vault) |
+| Nuvem, Terraform e GitHub Actions | 8 |
+| Segurança e conformidade | 2 (pseudonimização), 7 e 8 (sem credenciais no código, Key Vault) |
 
 ## Roteiro
 
@@ -48,9 +51,10 @@ e as etapas vão sendo entregues uma a uma.
 | 2 | Bronze para Silver em Delta, com ACID demonstrado | Testes de atomicidade, schema enforcement, conflito entre escritas concorrentes e `RESTORE` |
 | 3 | Gold em star schema | Chaves surrogate, broadcast join, `MERGE` idempotente |
 | 4 | Otimização medida | Antes e depois com milhões de linhas |
-| 5 | Orquestração com Airflow em Docker | DAG local de ponta a ponta |
-| 6 | API em FastAPI | Versionada (`/api/v1`), sem credencial no código, com testes |
-| 7 | CI com GitHub Actions e Terraform | Lint e pytest em todo PR; `terraform plan` sem `apply` obrigatório |
+| 5 | Streaming de eventos de entrega e estoque | Simulador de eventos, broker no Docker, Spark Structured Streaming gravando na mesma Bronze; alertas do RF06 |
+| 6 | Orquestração com Airflow em Docker | DAG local de ponta a ponta |
+| 7 | API em FastAPI | Versionada (`/api/v1`), sem credencial no código, com testes |
+| 8 | CI com GitHub Actions e Terraform | Lint e pytest em todo PR; `terraform plan` sem `apply` obrigatório |
 
 ## Domínio
 
@@ -113,6 +117,7 @@ docker-compose.yml, pyproject.toml
 
 - [ ] Grão do star schema: quais fatos (pedido, item, entrega, pagamento) e quais dimensões.
 - [ ] Carga incremental ou completa em cada camada (afeta o `MERGE` idempotente).
+- [ ] Broker de eventos para o streaming (conferir na documentação a integração com o Spark Structured Streaming).
 - [ ] Versões de Spark e Delta e como o PySpark roda no Docker junto com o Airflow.
 
 ## Próximos passos
