@@ -20,7 +20,7 @@ Orders, deliveries, payments and inventory live in separate systems. Today nobod
 | Commercial | What is the average ticket by region and sales channel? |
 | Commercial | Which products and categories grow or decline the most month over month? |
 | Commercial | Do promotions increase sales volume, or only pull forward purchases that would happen anyway? |
-| Sales | Which retailers reorder, and how often, by retailer type? |
+| Sales | Which products does the same retailer buy again within 30 days, by retailer type? |
 | Sales | Which retailers stopped buying, with no order in more than 30 days? |
 | Sales | What is the mix of own brands and partner brands by retailer type? |
 | Logistics | How many deliveries arrive outside the scheduled window, by region? |

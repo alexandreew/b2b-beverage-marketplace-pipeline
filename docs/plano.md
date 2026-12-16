@@ -22,6 +22,8 @@ e as etapas vão sendo entregues uma a uma.
 | READMEs em inglês e em português | Alcance internacional sem perder o público brasileiro |
 | Python e SQL para a API (FastAPI); Scala fora do escopo | Python e SQL cobrem a API de dados; Scala não acrescenta ao objetivo do projeto |
 | Núcleo roda local, custo zero; nuvem só via Terraform, criada e destruída | Reprodutível por qualquer pessoa, sem gasto |
+| Etapas 1 a 7 só em Docker; a Azure entra na etapa 8, numa rodada de validação com o crédito inicial de 30 dias da conta gratuita | O código de transformação é o mesmo nos dois ambientes; só mudam caminhos, credenciais e infraestrutura |
+| Caminhos de dados vindos de configuração e versões de Spark e Delta alinhadas a um runtime do Databricks | A ida para a nuvem fica sem reescrita de código |
 | Toda branch de trabalho (`feature/*`, `fix/*`, `docs/*`, `chore/*` ou outro prefixo) sai da `dev` e volta por PR para a `dev`; só a `dev` abre PR para a `main`; `main` é a branch padrão | Versionamento e revisão como boa prática de engenharia; a `main` só recebe o que já foi integrado na `dev` |
 | Nada marcado como pronto no README antes de existir no repositório | O README reflete só o que existe no código |
 
@@ -75,7 +77,7 @@ Perguntas de negócio, pelo menos 3 por área:
 | Comercial | Qual é o ticket médio por região e por canal? |
 | Comercial | Quais produtos e categorias mais crescem ou caem mês a mês? |
 | Comercial | Promoções aumentam o volume vendido ou só antecipam compras que aconteceriam de qualquer forma? |
-| Vendas | Quais varejistas recompram, e com que frequência, por tipo de varejista? |
+| Vendas | Quais produtos o mesmo varejista volta a comprar em até 30 dias, por tipo de varejista? |
 | Vendas | Quais varejistas pararam de comprar, sem pedido há mais de 30 dias? |
 | Vendas | Qual é o mix de marcas próprias e de parceiros por tipo de varejista? |
 | Logística | Quantas entregas chegam fora da janela agendada, por região? |
@@ -105,10 +107,10 @@ docker-compose.yml, pyproject.toml
 
 ## Regras de negócio
 
-- **Volume padrão (grande):** cerca de 10 mil varejistas, 24 meses, 1,5 milhão de pedidos e 6 milhões de itens de pedido. O volume é configurável; os testes usam amostras mínimas geradas na hora.
+- **Volume padrão (grande):** 12 mil varejistas e 24 meses (dez/2024 a nov/2026), que geram cerca de 1,6 milhão de pedidos, 5,9 milhões de itens e 7,4 milhões de registros de entrega (3,3 GB, cerca de 5 minutos). O volume é configurável; os testes usam amostras mínimas geradas na hora.
 - **Entrega fora da janela:** entregue depois do fim da janela agendada.
 - **Pagamento vencido:** venda a prazo não paga após o vencimento, em faixas de 1 a 30, 31 a 60 e mais de 60 dias.
-- **Recompra:** novo pedido do mesmo varejista em até 30 dias após o anterior.
+- **Recompra:** o mesmo varejista volta a comprar o mesmo produto em até 30 dias após a compra anterior.
 - **Canais de venda:** app, televendas e representante.
 - **Item não atendido:** tabela própria `fulfillment_events`, com cada tentativa de atendimento de um item (quantidade pedida, quantidade atendida, motivo, como falta de estoque).
 - **Formato da Raw:** cada sistema entrega no seu formato. Cadastros e pedidos em CSV; entregas, pagamentos, estoque e eventos de atendimento em JSON. Um arquivo por dia de referência, o que prepara a carga incremental.
