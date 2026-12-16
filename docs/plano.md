@@ -22,7 +22,7 @@ e as etapas vão sendo entregues uma a uma.
 | READMEs em inglês e em português | Alcance internacional sem perder o público brasileiro |
 | Python e SQL para a API (FastAPI); Scala fora do escopo | Python e SQL cobrem a API de dados; Scala não acrescenta ao objetivo do projeto |
 | Núcleo roda local, custo zero; nuvem só via Terraform, criada e destruída | Reprodutível por qualquer pessoa, sem gasto |
-| Trabalho em branches `feature/*` com pull request | Versionamento e revisão como boa prática de engenharia |
+| Fluxo `feature/*` → PR para `dev` → PR de `dev` para `main`; `main` é a branch padrão | Versionamento e revisão como boa prática de engenharia; a `main` só recebe o que já foi integrado na `dev` |
 | Nada marcado como pronto no README antes de existir no repositório | O README reflete só o que existe no código |
 
 ## Competências e onde cada uma aparece
