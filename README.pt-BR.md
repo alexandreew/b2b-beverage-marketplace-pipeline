@@ -20,7 +20,7 @@ Pedidos, entregas, pagamentos e estoque ficam em sistemas separados. Hoje ningu�
 | Comercial | Qual é o ticket médio por região e por canal? |
 | Comercial | Quais produtos e categorias mais crescem ou caem mês a mês? |
 | Comercial | Promoções aumentam o volume vendido ou só antecipam compras que aconteceriam de qualquer forma? |
-| Vendas | Quais varejistas recompram, e com que frequência, por tipo de varejista? |
+| Vendas | Quais produtos o mesmo varejista volta a comprar em até 30 dias, por tipo de varejista? |
 | Vendas | Quais varejistas pararam de comprar, sem pedido há mais de 30 dias? |
 | Vendas | Qual é o mix de marcas próprias e de parceiros por tipo de varejista? |
 | Logística | Quantas entregas chegam fora da janela agendada, por região? |
@@ -42,6 +42,8 @@ Pedidos, entregas, pagamentos e estoque ficam em sistemas separados. Hoje ningu�
 flowchart LR
   G[Gerador de dados sintéticos] --> R[Raw: CSV e JSON]
   R --> B[Bronze: Delta]
+  EV[Simulador de eventos] --> K[Broker]
+  K -- fluxo --> B
   B --> S[Silver: Delta]
   S --> GD[Gold: star schema]
   GD --> API[FastAPI]
@@ -98,6 +100,7 @@ Entidades de origem criadas pelo gerador sintético:
 - `payments`: à vista ou a prazo, vencimento e status
 - `distribution_centers`: centros de distribuição da plataforma, por região
 - `inventory_snapshots`: posição diária de estoque por produto, das marcas próprias nos centros de distribuição e dos parceiros informada por eles
+- `fulfillment_events`: cada tentativa de atender um item de pedido, com quantidade pedida e atendida e o motivo quando falta (como falta de estoque)
 - `promotions`: produto, desconto, período de vigência e quem paga o desconto (a plataforma ou o parceiro); o item do pedido indica se a venda foi com promoção
 
 O gerador insere erros realistas de propósito (IDs duplicados, quantidades negativas, códigos de região inconsistentes, valores ausentes) para a camada Silver ter trabalho de verdade.
@@ -108,9 +111,10 @@ O gerador insere erros realistas de propósito (IDs duplicados, quantidades nega
 - [ ] 2. Bronze para Silver em Delta Lake, com as garantias ACID demonstradas em testes
 - [ ] 3. Star schema na Gold com `MERGE` idempotente
 - [ ] 4. Otimização de performance com resultados medidos
-- [ ] 5. Orquestração com Airflow em Docker
-- [ ] 6. API de dados em FastAPI
-- [ ] 7. CI com GitHub Actions e infraestrutura com Terraform
+- [ ] 5. Eventos de entrega e estoque em tempo real com Spark Structured Streaming
+- [ ] 6. Orquestração com Airflow em Docker
+- [ ] 7. API de dados em FastAPI
+- [ ] 8. CI com GitHub Actions e infraestrutura com Terraform
 
 ## Como executar
 
