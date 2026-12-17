@@ -1,4 +1,4 @@
-"""SparkSession com Delta Lake para rodar local (no contêiner) ou nos testes."""
+"""SparkSession with Delta Lake, for local runs (in the container) and tests."""
 
 from delta import configure_spark_with_delta_pip
 from pyspark.sql import SparkSession

@@ -23,7 +23,7 @@ def spark():
 
 
 def bronze(spark, columns, rows):
-    """DataFrame no formato da Bronze: tudo texto, mais as colunas de auditoria."""
+    """DataFrame shaped like Bronze: every column as text, plus the audit columns."""
     cols = ", ".join(f"{c} string" for c in [*columns, "_source_file"])
     schema = f"{cols}, _ingested_at timestamp"
     return spark.createDataFrame([(*r, *AUDIT) for r in rows], schema)

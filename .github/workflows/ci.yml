@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [main, dev]
 
-# PR: só o último push importa. Push em dev/main: cada commit roda até o fim.
+# PRs: only the latest push matters. Pushes to dev/main: every commit runs to the end.
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}', github.ref) || format('ci-push-{0}', github.sha) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -37,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # Mesmo Java do contêiner (docker/spark/Dockerfile).
+      # Same Java as the container (docker/spark/Dockerfile).
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

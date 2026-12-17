@@ -1,11 +1,11 @@
-"""Camada Silver: limpa e tipa as tabelas da Bronze.
+"""Silver layer: cleans and types the Bronze tables.
 
-Regras desta camada:
-- remove registros duplicados (o mesmo registro entregue duas vezes);
-- converte cada coluna para o tipo certo (data, número, booleano);
-- padroniza a UF para a sigla de duas letras;
-- não apaga linha com problema: marca o problema na coluna `_dq_issues`,
-  para a Gold decidir o que fazer e para dar para medir a qualidade.
+Rules for this layer:
+- remove duplicates (the same record delivered twice);
+- cast every column to its proper type (date, number, boolean);
+- standardize the state to its two-letter code;
+- never drop a row for bad data: list the failed checks in `_dq_issues`,
+  so Gold decides what to do with it and data quality can be measured.
 """
 
 from itertools import chain
@@ -37,7 +37,7 @@ AUDIT_COLUMNS = ["_source_file", "_ingested_at"]
 
 
 def normalize_state(col: Column) -> Column:
-    """' SP', 'sp', 'S.P.' e 'Sao Paulo' viram 'SP'. O que não reconhece vira nulo."""
+    """' SP', 'sp', 'S.P.' and 'Sao Paulo' become 'SP'. Anything unrecognized becomes null."""
     cleaned = F.upper(F.trim(F.regexp_replace(col, r"\.", "")))
     by_name = F.create_map(*[F.lit(x) for x in chain(*UF_BY_NAME.items())])
     return (
@@ -47,13 +47,13 @@ def normalize_state(col: Column) -> Column:
 
 
 def dq_issues(**checks: Column) -> Column:
-    """Junta os nomes das regras que falharam num array; vazio quando a linha está ok."""
+    """Collect the names of the failed checks in an array; empty when the row is clean."""
     flags = [F.when(cond, F.lit(name)) for name, cond in checks.items()]
     return F.filter(F.array(*flags), lambda x: x.isNotNull())
 
 
 def dedupe(df: DataFrame) -> DataFrame:
-    """Remove cópias exatas, ignorando as colunas de auditoria da Bronze."""
+    """Drop exact copies, ignoring the Bronze audit columns."""
     business = [c for c in df.columns if c not in AUDIT_COLUMNS]
     return df.dropDuplicates(business)
 
@@ -142,7 +142,7 @@ def silver(spark, system, table, transform):
     df = spark.read.format("delta").load(silver_path)
     total = df.count()
     with_issues = df.filter(F.size("_dq_issues") > 0).count()
-    print(f"{system}/{table}: {total} linhas, {with_issues} com problema de qualidade")
+    print(f"{system}/{table}: {total} rows, {with_issues} with data-quality issues")
 
 
 def main():

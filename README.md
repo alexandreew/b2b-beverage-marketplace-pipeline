@@ -10,14 +10,14 @@ End-to-end data pipeline for a fictional B2B beverage marketplace, built with Py
 
 A beverage company runs a B2B app where bars, restaurants and grocery stores order its own brands and products from partner suppliers in the same cart. Retailers schedule a delivery window and can pay upfront or on credit.
 
-Orders, deliveries, payments and inventory live in separate systems. Today nobody can answer, with one trusted number, how much partners sell, which retailers stopped buying, how often deliveries miss the window how much credit is overdue or which products are out of stock. This pipeline consolidates those sources into a single, tested and documented analytical layer.
+Orders, deliveries, payments and inventory live in separate systems. Today nobody can answer, with one trusted number, how much partners sell, which retailers stopped buying, how often deliveries miss the window, how much credit is overdue or which products are out of stock. This pipeline consolidates those sources into a single, tested and documented analytical layer.
 
 ## Questions this pipeline answers
 
 | Area | Question |
 |---|---|
 | Revenue Management | What share of gross merchandise value (GMV) comes from partner suppliers? |
-| Revenue Management | What is the average ticket by region and sales channel? |
+| Revenue Management | What is the average order value (AOV) by region and sales channel? |
 | Revenue Management | Which products and categories grow or decline the most month over month? |
 | Revenue Management | Do promotions increase sales volume, or only pull forward purchases that would happen anyway? |
 | Sales | Which products does the same retailer buy again within 30 days, by retailer type? |
@@ -26,13 +26,13 @@ Orders, deliveries, payments and inventory live in separate systems. Today nobod
 | Logistics | How many deliveries arrive outside the scheduled window, by region? |
 | Logistics | Which partner suppliers have the most late deliveries? |
 | Logistics | What is the average time from order to delivery, by distribution center? |
-| Finance | How much of the credit sales is overdue, and for how long? |
+| Finance | What share of credit sales is overdue, and for how long? |
 | Finance | Do retailers with overdue payments reduce their next purchases? |
 | Finance | What share of GMV is sold on credit, by retailer type? |
 | Inventory | Which products ran out of stock, for how long and in which distribution center? |
 | Inventory | How many orders could not be fulfilled because of missing stock, own or partner? |
 | Inventory | How many days of stock coverage does each product have, based on recent average sales? |
-| Marketing | What is the return of each promotion: incremental revenue against the discount cost, and who paid for the discount? |
+| Marketing | What is the ROI of each promotion: incremental revenue against the discount cost, and who paid for the discount? |
 | Marketing | Which retailers only buy on promotion? |
 | Marketing | Which promotions brought back retailers that had stopped buying? |
 
@@ -53,16 +53,16 @@ flowchart LR
 ```
 
 - **Raw**: files exactly as the source systems deliver them, including errors.
-- **Bronze**: raw data typed and stored as Delta, plus ingestion metadata (source file, load timestamp). No business rules.
-- **Silver**: cleaned, deduplicated and validated data. Suspicious records are flagged, not silently dropped. Retailer identifiers are pseudonymized.
+- **Bronze**: raw data stored as Delta tables as delivered, plus ingestion metadata (source file, load timestamp). No business rules.
+- **Silver**: cleaned, deduplicated and validated data. Suspicious records are flagged, not silently dropped. Retailer identifiers will be pseudonymized (planned).
 - **Gold**: star schema (facts and dimensions with surrogate keys) ready for BI and for the API.
 
 ## What this project demonstrates
 
 | Skill | Where |
 |---|---|
-| ETL/ELT and integration of multiple sources | Orders, deliveries and payments joined in Silver |
-| Python, PySpark and SQL | Transformations use both the DataFrame API and Spark SQL |
+| ETL/ELT and integration of multiple sources | Orders, deliveries and payments joined in Gold |
+| Python, PySpark and SQL | DataFrame API in Bronze and Silver, Spark SQL in Gold |
 | Data cleaning, transformation and aggregation | Silver and Gold layers |
 | ACID transactions in a data lake | Tests that show atomic writes, schema enforcement, concurrent write conflicts and version restore in Delta Lake |
 | Data modeling | Star schema with surrogate keys and idempotent `MERGE` loads |
@@ -107,14 +107,14 @@ The generator injects realistic errors on purpose (duplicated IDs, negative quan
 
 ## Roadmap
 
-- [ ] 1. Synthetic data generator and Raw to Bronze ingestion
-- [ ] 2. Bronze to Silver in Delta Lake, with ACID guarantees demonstrated in tests
+- [x] 1. Synthetic data generator and Raw to Bronze ingestion
+- [ ] 2. Bronze to Silver in Delta Lake, with ACID guarantees demonstrated in tests (in progress: `orders`, `order_items` and `retailers` done)
 - [ ] 3. Gold star schema with idempotent `MERGE`
 - [ ] 4. Performance tuning with measured results
 - [ ] 5. Real-time delivery and inventory events with Spark Structured Streaming
 - [ ] 6. Airflow orchestration in Docker
 - [ ] 7. FastAPI data API
-- [ ] 8. CI with GitHub Actions and infrastructure with Terraform
+- [ ] 8. CI with GitHub Actions and infrastructure with Terraform (CI done)
 
 ## How to run
 
@@ -122,5 +122,5 @@ Coming soon: `docker compose up`.
 
 ## Author
 
-**Alexandre Weirich**, data engineer with a background in FP&A and financial controlling.
+**Alexandre Weirich**, data engineer with a background in FP&A and controllership.
 [LinkedIn](https://www.linkedin.com/in/alexandre-weirich) · [GitHub](https://github.com/alexandreew)

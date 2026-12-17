@@ -13,7 +13,7 @@ dev = [
     "pytest>=8",
     "ruff>=0.8",
 ]
-# Spark 4.1 e Delta 4.1, as mesmas versões do Databricks Runtime 18 LTS.
+# Spark 4.1 and Delta 4.1, the same versions as Databricks Runtime 18 LTS.
 spark = [
     "pyspark==4.1.0",
     "delta-spark==4.1.0",
@@ -28,7 +28,7 @@ packages = ["src/generator", "src/pipeline"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["spark: precisa de Spark e Java (rodar no contêiner)"]
+markers = ["spark: needs Spark and Java (run in the container)"]
 
 [tool.ruff]
 line-length = 100
