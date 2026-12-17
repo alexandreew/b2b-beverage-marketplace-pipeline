@@ -36,7 +36,7 @@ def bronze(spark, system, table, file_format):
     df = df.withColumn("_ingested_at", F.current_timestamp())
 
     bronze_path = layer_path("bronze", system, table)
-    df.write.format("delta").mode("overwrite").save(bronze_path)
+    df.write.format("delta").mode("overwrite").option("overwriteSchema", True).save(bronze_path)
 
     total = spark.read.format("delta").load(bronze_path).count()
     print(f"{system}/{table}: {total} linhas gravadas")
