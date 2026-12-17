@@ -71,8 +71,8 @@ CATEGORY_PREFERENCE = {
                 "juice": 1.5, "energy_drink": 1.2, "spirits": 1.0, "wine": 1.0},
 }
 
-# Beta(a, b) da afinidade com marcas parceiras: bar puxa energéticos e destilados,
-# mercado fica mais nas marcas próprias.
+# Beta(a, b) for affinity with partner brands: bars lean towards energy drinks and spirits,
+# grocery stores stay mostly with own brands.
 PARTNER_AFFINITY = {"bar": (5, 4), "restaurant": (3, 4), "grocery": (2, 6)}
 
 RETAILER_TYPES = {

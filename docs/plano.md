@@ -12,7 +12,7 @@ e as etapas vão sendo entregues uma a uma.
 
 | Decisão | Motivo |
 |---|---|
-| Pelo menos 3 perguntas de negócio por área (comercial, vendas, logística, financeiro, estoque, marketing) | Cobrir várias áreas mostra o pipeline servindo a empresa inteira |
+| Pelo menos 3 perguntas de negócio por área (revenue management, vendas, logística, financeiro, estoque, marketing) | Cobrir várias áreas mostra o pipeline servindo a empresa inteira |
 | Estoque das marcas próprias e dos parceiros | Permite medir ruptura e pedidos não atendidos nos dois lados do marketplace |
 | Promoções com área própria (marketing) e uma pergunta comercial | Análise de efeito antes, durante e depois de cada campanha |
 | Tema: plataforma B2B fictícia de bebidas com marketplace (marcas próprias e fornecedores parceiros, janela de entrega, pagamento a prazo) | Reproduz a dinâmica do setor sem usar nome ou marca de empresa real |

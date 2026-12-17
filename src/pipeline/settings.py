@@ -1,7 +1,7 @@
-"""Caminhos das camadas, lidos do ambiente.
+"""Layer paths, read from the environment.
 
-Local, apontam para pastas montadas no contêiner; na nuvem, para URIs `abfss://`.
-O código das camadas usa só estas funções, então trocar de ambiente é trocar variáveis.
+Locally they point to folders mounted in the container; in the cloud, to `abfss://` URIs.
+Layer code only uses these functions, so switching environments means changing variables.
 """
 
 import os
@@ -12,7 +12,7 @@ def lake_root() -> str:
 
 
 def layer_path(layer: str, *parts: str) -> str:
-    """Caminho de uma camada (`raw`, `bronze`, `silver`, `gold`) e, opcionalmente, de uma tabela."""
+    """Path of a layer (`raw`, `bronze`, `silver`, `gold`) and, optionally, of a table."""
     env = os.environ.get(f"{layer.upper()}_PATH")
     base = env.rstrip("/") if env else f"{lake_root()}/{layer}"
     return "/".join([base, *parts])

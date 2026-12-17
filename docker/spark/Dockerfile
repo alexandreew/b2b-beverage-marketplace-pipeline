@@ -1,4 +1,4 @@
-# PySpark 4.1 com Delta 4.1 (mesmas versões do Databricks Runtime 18 LTS).
+# PySpark 4.1 with Delta 4.1 (same versions as Databricks Runtime 18 LTS).
 FROM python:3.12-slim-bookworm
 
 RUN apt-get update \
@@ -16,7 +16,7 @@ WORKDIR /workspace
 COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-install-project --group spark
 
-# Baixa os JARs do Delta no build, para o contêiner não depender de rede ao rodar.
+# Download the Delta JARs at build time, so the container needs no network at runtime.
 RUN python -c "from delta import configure_spark_with_delta_pip as c; \
 from pyspark.sql import SparkSession as S; \
 c(S.builder.master('local[1]')).getOrCreate().stop()"

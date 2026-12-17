@@ -1,1 +1,1 @@
-"""Camadas do lakehouse (Bronze, Silver, Gold) em PySpark com Delta Lake."""
+"""Lakehouse layers (Bronze, Silver, Gold) in PySpark with Delta Lake."""

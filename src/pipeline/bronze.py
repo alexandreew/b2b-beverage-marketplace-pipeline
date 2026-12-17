@@ -1,4 +1,4 @@
-"""Camada Bronze: copia os arquivos do Raw para tabelas Delta, sem tratar nada."""
+"""Bronze layer: loads Raw files into Delta tables as delivered, with no cleaning."""
 
 from pyspark.sql import functions as F
 
@@ -21,8 +21,7 @@ TABLES = [
 
 
 def bronze(spark, system, table, file_format):
-    """Lê uma tabela da Raw e grava na Bronze do jeito que veio,
-    com o arquivo de origem e a hora da carga."""
+    """Load one Raw table into Bronze as delivered, adding the source file and load time."""
     raw_path = layer_path("raw", system, table)
 
     if file_format == "csv":
@@ -30,7 +29,7 @@ def bronze(spark, system, table, file_format):
     elif file_format == "json":
         df = spark.read.option("primitivesAsString", True).json(raw_path)
     else:
-        raise ValueError(f"formato desconhecido: {file_format}")
+        raise ValueError(f"unknown file format: {file_format}")
 
     df = df.withColumn("_source_file", F.input_file_name())
     df = df.withColumn("_ingested_at", F.current_timestamp())
@@ -39,7 +38,7 @@ def bronze(spark, system, table, file_format):
     df.write.format("delta").mode("overwrite").option("overwriteSchema", True).save(bronze_path)
 
     total = spark.read.format("delta").load(bronze_path).count()
-    print(f"{system}/{table}: {total} linhas gravadas")
+    print(f"{system}/{table}: {total} rows written")
 
 
 def main():
