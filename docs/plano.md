@@ -120,7 +120,8 @@ docker-compose.yml, pyproject.toml
 - [ ] Grão do star schema: quais fatos (pedido, item, entrega, pagamento) e quais dimensões.
 - [ ] Carga incremental ou completa em cada camada (afeta o `MERGE` idempotente).
 - [ ] Broker de eventos para o streaming (conferir na documentação a integração com o Spark Structured Streaming).
-- [ ] Versões de Spark e Delta e como o PySpark roda no Docker junto com o Airflow.
+- [x] Versões de Spark e Delta: PySpark 4.1.0 e Delta 4.1.0, as do Databricks Runtime 18 LTS, numa imagem própria com Java 17 (`docker compose`). O PySpark fica fixo em 4.1.0 porque o Delta 4.1.0 falha com o PySpark 4.1.4.
+- [ ] Como o Airflow dispara os jobs Spark (mesma imagem ou serviço separado).
 
 ## Próximos passos
 

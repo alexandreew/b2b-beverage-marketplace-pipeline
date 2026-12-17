@@ -1,0 +1,14 @@
+services:
+  spark:
+    build:
+      context: .
+      dockerfile: docker/spark/Dockerfile
+    image: b2b-beverage/spark:4.1
+    working_dir: /workspace
+    volumes:
+      - ./src:/workspace/src
+      - ./tests:/workspace/tests
+      - ./data:/workspace/data
+    environment:
+      LAKE_ROOT: /workspace/data
+    command: ["sleep", "infinity"]
