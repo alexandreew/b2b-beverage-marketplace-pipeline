@@ -3,6 +3,8 @@ import pytest
 pytest.importorskip("pyspark")
 pytest.importorskip("delta")
 
+from pyspark.sql import functions as F  # noqa: E402
+
 from pipeline.silver import (  # noqa: E402
     silver_order_items,
     silver_orders,
@@ -92,3 +94,88 @@ def test_retailers_types_and_flags(spark):
     assert out["R2"].state == "MG"
     assert out["R2"].credit_eligible is True
     assert out["R2"]._dq_issues == ["missing_cnpj"]
+
+
+PAYMENT_COLS = ["payment_id", "order_id", "retailer_id", "amount", "method", "terms_days",
+                "due_date", "status", "paid_at", "updated_at"]
+
+
+def test_payments_keeps_latest_version_and_parses_brazilian_amount(spark):
+    rows = [
+        ("PY1", "O1", "R1", "1710,90", "credit", "28", "2024-12-29", "open", None,
+         "2024-12-01T18:24:33"),
+        ("PY1", "O1", "R1", "1710,90", "credit", "28", "2024-12-29", "paid",
+         "2024-12-24T10:01:00", "2024-12-24T10:01:00"),
+        ("PY2", "O2", "R2", "79.51", "pix", "0", "2024-12-01", "paid", None,
+         "2024-12-01T13:37:37"),
+    ]
+    from pipeline.silver import silver_payments
+
+    out = {r.payment_id: r for r in silver_payments(bronze(spark, PAYMENT_COLS, rows)).collect()}
+
+    assert len(out) == 2
+    assert out["PY1"].status == "paid"
+    assert str(out["PY1"].amount) == "1710.90"
+    assert out["PY1"]._dq_issues == []
+    assert str(out["PY2"].amount) == "79.51"
+    assert out["PY2"]._dq_issues == ["paid_without_paid_at"]
+
+
+DELIVERY_COLS = ["delivery_id", "order_id", "shipped_by", "supplier_id", "distribution_center_id",
+                 "scheduled_date", "window_start", "window_end", "status", "delivered_at",
+                 "updated_at"]
+
+
+@pytest.mark.parametrize("raw", ["2024-12-03T10:15:00", "03/12/2024 10:15"])
+def test_deliveries_parses_both_timestamp_formats(spark, raw):
+    from pipeline.silver import silver_deliveries
+
+    base = ("D1", "O1", "platform", None, "DC01", "2024-12-03", "2024-12-03T08:00:00",
+            "2024-12-03T12:00:00")
+    rows = [
+        (*base, "scheduled", None, "2024-12-01T13:10:37"),
+        (*base, "delivered", raw, "2024-12-03T10:15:00"),
+    ]
+    df = silver_deliveries(bronze(spark, DELIVERY_COLS, rows))
+    # Format inside Spark: collect() would convert to the Python process time zone.
+    out = df.withColumn(
+        "delivered_str", F.date_format("delivered_at", "yyyy-MM-dd HH:mm")
+    ).collect()
+
+    assert len(out) == 1
+    assert out[0].status == "delivered"
+    assert out[0].delivered_str == "2024-12-03 10:15"
+    assert out[0]._dq_issues == []
+
+
+def test_deliveries_flags_delivered_without_timestamp(spark):
+    from pipeline.silver import silver_deliveries
+
+    row = ("D1", "O1", "platform", None, "DC01", "2024-12-03", "2024-12-03T08:00:00",
+           "2024-12-03T12:00:00", "delivered", None, "2024-12-03T10:15:00")
+    out = silver_deliveries(bronze(spark, DELIVERY_COLS, [row])).first()
+    assert out._dq_issues == ["delivered_without_delivered_at"]
+
+
+def test_inventory_flags_negative_stock(spark):
+    from pipeline.silver import silver_inventory_snapshots
+
+    cols = ["snapshot_date", "product_id", "distribution_center_id", "stock_source",
+            "quantity_on_hand"]
+    rows = [
+        ("2024-12-01", "P1", "DC01", "own_dc", "-15"),
+        ("2024-12-01", "P2", "DC01", "own_dc", "10"),
+    ]
+    out = {r.product_id: r for r in silver_inventory_snapshots(bronze(spark, cols, rows)).collect()}
+    assert out["P1"]._dq_issues == ["negative_quantity_on_hand"]
+    assert out["P2"].quantity_on_hand == 10
+    assert out["P2"]._dq_issues == []
+
+
+def test_promotions_flags_bad_dates_and_discount(spark):
+    from pipeline.silver import silver_promotions
+
+    cols = ["promotion_id", "product_id", "discount_pct", "start_date", "end_date", "funded_by"]
+    rows = [("PR1", "P1", "150.00", "2024-12-10", "2024-12-01", "platform")]
+    out = silver_promotions(bronze(spark, cols, rows)).first()
+    assert sorted(out._dq_issues) == ["end_before_start", "invalid_discount"]
