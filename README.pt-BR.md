@@ -16,10 +16,10 @@ Pedidos, entregas, pagamentos e estoque ficam em sistemas separados. Hoje ningu�
 
 | Área | Pergunta |
 |---|---|
-| Comercial | Que parte do valor bruto de pedidos (GMV) vem dos fornecedores parceiros? |
-| Comercial | Qual é o ticket médio por região e por canal? |
-| Comercial | Quais produtos e categorias mais crescem ou caem mês a mês? |
-| Comercial | Promoções aumentam o volume vendido ou só antecipam compras que aconteceriam de qualquer forma? |
+| Revenue Management | Que parte do valor bruto de pedidos (GMV) vem dos fornecedores parceiros? |
+| Revenue Management | Qual é o ticket médio por região e por canal? |
+| Revenue Management | Quais produtos e categorias mais crescem ou caem mês a mês? |
+| Revenue Management | Promoções aumentam o volume vendido ou só antecipam compras que aconteceriam de qualquer forma? |
 | Vendas | Quais produtos o mesmo varejista volta a comprar em até 30 dias, por tipo de varejista? |
 | Vendas | Quais varejistas pararam de comprar, sem pedido há mais de 30 dias? |
 | Vendas | Qual é o mix de marcas próprias e de parceiros por tipo de varejista? |
